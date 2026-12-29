@@ -1,0 +1,26 @@
+# ProcScope systemd 后台服务配置模板
+# 使用前请将下面的 YOUR_USER 替换为你在 Ubuntu 上的实际用户名（可通过 `whoami` 命令查看）
+# 安装命令：
+#   sudo cp deploy/procscope.service /etc/systemd/system/procscope.service
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now procscope
+# 查看状态与日志：
+#   sudo systemctl status procscope
+#   sudo journalctl -u procscope -f
+
+[Unit]
+Description=ProcScope Linux /proc Real-time Visualization Dashboard
+After=network.target
+
+[Service]
+Type=simple
+User=YOUR_USER
+WorkingDirectory=/home/YOUR_USER/projects/procscope
+ExecStart=/home/YOUR_USER/projects/procscope/.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8080
+Restart=always
+RestartSec=3
+MemoryMax=128M
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target

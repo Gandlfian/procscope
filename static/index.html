@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#09090b" />
+  <title>ProcScope · 系统概览</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+  <link rel="stylesheet" href="/static/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+</head>
+<body>
+  <!-- 顶部导航栏 -->
+  <header class="navbar">
+    <div class="navbar-inner">
+      <div class="nav-left">
+        <a class="brand" href="/">
+          <svg class="brand-icon" viewBox="0 0 64 64" aria-hidden="true">
+            <rect width="64" height="64" rx="14" fill="#0b0b0f" />
+            <rect x="1" y="1" width="62" height="62" rx="13" fill="none" stroke="#27272a" stroke-width="2" />
+            <path d="M10 36h10l5-14 8 26 6-18 4 6h11" fill="none" stroke="#3b82f6" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class="brand-name">ProcScope</span>
+        </a>
+        <span class="nav-divider" aria-hidden="true"></span>
+        <span id="nav-host" class="nav-host">--</span>
+      </div>
+
+      <div class="nav-right">
+        <span id="mode-chip" class="chip">
+          <span class="dot dot-muted" id="mode-dot"></span>
+          <span id="mode-text">检测中</span>
+        </span>
+        <span id="conn-status" class="conn-status">
+          <span class="dot dot-warn" id="conn-dot"></span>
+          <span id="conn-text">重连中</span>
+        </span>
+        <span id="last-updated" class="last-updated">--:--:--</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 页面标题行 -->
+    <section class="page-header">
+      <h1>系统概览</h1>
+      <p class="page-meta">
+        <span id="meta-os">--</span>
+        <span class="meta-sep">·</span>
+        <span id="meta-cores">--</span>
+        <span class="meta-sep">·</span>
+        <span>运行 <span id="meta-uptime">--</span></span>
+        <span class="meta-sep">·</span>
+        <span>负载 <span id="meta-load" class="mono">-- / -- / --</span></span>
+      </p>
+    </section>
+
+    <!-- KPI 卡片行 -->
+    <section class="kpi-grid">
+      <!-- CPU -->
+      <article class="card kpi-card">
+        <div class="kpi-head">
+          <span class="kpi-title">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="4" width="16" height="16" rx="2" />
+              <rect x="9" y="9" width="6" height="6" />
+              <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3" />
+            </svg>
+            CPU 使用率
+          </span>
+          <span class="src">/proc/stat</span>
+        </div>
+        <div class="kpi-main">
+          <span class="dot dot-ok" id="kpi-cpu-dot"></span>
+          <span class="kpi-num" id="kpi-cpu-val">--</span>
+          <span class="kpi-unit">%</span>
+        </div>
+        <div class="kpi-sub" id="kpi-cpu-sub">User --% · Sys --% · IOWait --%</div>
+        <div id="spark-cpu" class="sparkline"></div>
+      </article>
+
+      <!-- Memory -->
+      <article class="card kpi-card">
+        <div class="kpi-head">
+          <span class="kpi-title">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 19v-3M10 19v-3M14 19v-3M18 19v-3M8 11V9M16 11V9M12 11V9M2 15h20" />
+              <path d="M2 7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v1.1a2 2 0 0 0 0 3.837V17a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-5.1a2 2 0 0 0 0-3.837Z" />
+            </svg>
+            物理内存
+          </span>
+          <span class="src">/proc/meminfo</span>
+        </div>
+        <div class="kpi-main">
+          <span class="dot dot-ok" id="kpi-mem-dot"></span>
+          <span class="kpi-num" id="kpi-mem-val">--</span>
+          <span class="kpi-unit">%</span>
+        </div>
+        <div class="kpi-sub" id="kpi-mem-sub">-- / -- MB · Swap -- MB</div>
+        <div id="spark-mem" class="sparkline"></div>
+      </article>
+
+      <!-- Disk -->
+      <article class="card kpi-card">
+        <div class="kpi-head">
+          <span class="kpi-title">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="22" y1="12" x2="2" y2="12" />
+              <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />
+              <line x1="6" y1="16" x2="6.01" y2="16" />
+              <line x1="10" y1="16" x2="10.01" y2="16" />
+            </svg>
+            根分区磁盘
+          </span>
+          <span class="src">statvfs /</span>
+        </div>
+        <div class="kpi-main">
+          <span class="dot dot-ok" id="kpi-disk-dot"></span>
+          <span class="kpi-num" id="kpi-disk-val">--</span>
+          <span class="kpi-unit">%</span>
+        </div>
+        <div class="kpi-sub" id="kpi-disk-sub">已用 -- GB / 共 -- GB</div>
+        <div class="disk-meter">
+          <div class="bar-track bar-track-lg">
+            <div id="kpi-disk-bar" class="bar-fill bg-ok"></div>
+          </div>
+          <div class="disk-caption" id="kpi-disk-free">可用空间 -- GB</div>
+        </div>
+      </article>
+
+      <!-- Network -->
+      <article class="card kpi-card">
+        <div class="kpi-head">
+          <span class="kpi-title">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+            </svg>
+            网络吞吐
+          </span>
+          <span class="src">/proc/net/dev</span>
+        </div>
+        <div class="kpi-main kpi-net-main">
+          <span class="net-pair"><span class="net-arrow net-rx">↓</span><span class="kpi-num kpi-num-sm" id="kpi-net-rx">--</span></span>
+          <span class="net-pair"><span class="net-arrow net-tx">↑</span><span class="kpi-num kpi-num-sm" id="kpi-net-tx">--</span></span>
+          <span class="kpi-unit">KB/s</span>
+        </div>
+        <div class="kpi-sub" id="kpi-net-sub">累计 ↓ -- MB · ↑ -- MB</div>
+        <div id="spark-net" class="sparkline"></div>
+      </article>
+    </section>
+
+    <!-- 图表第 1 行：CPU (2fr) + 内存构成 (1fr) -->
+    <section class="chart-row">
+      <article class="card panel">
+        <div class="panel-head">
+          <div class="panel-title-wrap">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 3v18h18" />
+              <path d="m19 9-5 5-4-4-3 3" />
+            </svg>
+            <h2>CPU 使用率</h2>
+          </div>
+          <div class="inline-legend">
+            <span class="legend-item"><span class="swatch" style="background:#3b82f6"></span>User</span>
+            <span class="legend-item"><span class="swatch" style="background:#a855f7"></span>Sys</span>
+            <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span>IOWait</span>
+          </div>
+        </div>
+        <div id="chart-cpu" class="chart-box chart-cpu"></div>
+      </article>
+
+      <article class="card panel">
+        <div class="panel-head">
+          <div class="panel-title-wrap">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21.21 15.89A10 10 0 1 1 8 2.83" />
+              <path d="M22 12A10 10 0 0 0 12 2v10z" />
+            </svg>
+            <h2>内存构成</h2>
+          </div>
+          <span class="src">/proc/meminfo</span>
+        </div>
+        <div id="chart-mem" class="chart-box chart-mem"></div>
+        <p class="panel-note">Linux 会把空闲内存用作 Page Cache，需要时自动回收；真实占用 = MemTotal − MemAvailable。</p>
+      </article>
+    </section>
+
+    <!-- 图表第 2 行：网络吞吐 (2fr) + TCP 连接状态 (1fr) -->
+    <section class="chart-row">
+      <article class="card panel">
+        <div class="panel-head">
+          <div class="panel-title-wrap">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m7 15 5 5 5-5" />
+              <path d="m7 9 5-5 5 5" />
+            </svg>
+            <h2>网络吞吐</h2>
+          </div>
+          <div class="inline-legend">
+            <span class="legend-item"><span class="swatch" style="background:#3b82f6"></span>下行 RX</span>
+            <span class="legend-item"><span class="swatch" style="background:#14b8a6"></span>上行 TX</span>
+            <span class="src">KB/s · 排除 lo</span>
+          </div>
+        </div>
+        <div id="chart-net" class="chart-box chart-net"></div>
+      </article>
+
+      <article class="card panel">
+        <div class="panel-head">
+          <div class="panel-title-wrap">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="6" height="6" rx="1" />
+              <rect x="15" y="3" width="6" height="6" rx="1" />
+              <rect x="9" y="15" width="6" height="6" rx="1" />
+              <path d="M6 9v3a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V9M12 13v2" />
+            </svg>
+            <h2>TCP 连接状态</h2>
+          </div>
+          <span class="src">无 IP/端口</span>
+        </div>
+        <div id="chart-tcp" class="chart-box chart-tcp"></div>
+      </article>
+    </section>
+
+    <!-- 进程表 -->
+    <section class="card panel table-panel">
+      <div class="panel-head">
+        <div class="panel-title-wrap">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+          </svg>
+          <h2>进程 · 内存占用 Top 10</h2>
+        </div>
+        <span class="src">来源 /proc/[pid]/status · 不读取 cmdline</span>
+      </div>
+      <div class="table-wrap">
+        <table class="proc-table">
+          <thead>
+            <tr>
+              <th>PID</th>
+              <th>进程名</th>
+              <th>状态</th>
+              <th class="num">线程</th>
+              <th class="num">内存 RSS</th>
+              <th class="pct-col">占比</th>
+            </tr>
+          </thead>
+          <tbody id="proc-tbody">
+            <tr><td colspan="6" class="empty-row">等待数据采集...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 折叠式数据来源说明 -->
+    <details class="card sources">
+      <summary>
+        <span class="summary-left">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
+          </svg>
+          数据来源与原理（/proc 速查）
+        </span>
+        <svg class="icon chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 12 15 18 9" />
+        </svg>
+      </summary>
+      <div class="sources-body">
+        <table class="sources-table">
+          <thead>
+            <tr>
+              <th>文件</th>
+              <th>说明</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono">/proc/stat</td>
+              <td>累计 CPU 时间片（USER_HZ）。用前后两次采样的差值比例得出 User / Sys / IOWait 占比。</td>
+            </tr>
+            <tr>
+              <td class="mono">/proc/meminfo</td>
+              <td>记录物理内存、Buffers、Cached、MemAvailable 与 Swap 分区的实时 kB 值。</td>
+            </tr>
+            <tr>
+              <td class="mono">/proc/net/dev</td>
+              <td>每块网卡的累计收发字节数，排除 lo 后按采样间隔做差分即可得到实时 KB/s 网速。</td>
+            </tr>
+            <tr>
+              <td class="mono">/proc/net/tcp</td>
+              <td>内核 TCP Socket 表。将十六进制状态码（01=ESTABLISHED、0A=LISTEN 等）计数聚合。</td>
+            </tr>
+            <tr>
+              <td class="mono">/proc/[pid]/status</td>
+              <td>读取单个进程的 Name、State（R/S/D/Z）、Threads 和真实物理内存 VmRSS。</td>
+            </tr>
+            <tr>
+              <td class="mono">/proc/uptime &amp; loadavg</td>
+              <td>开机时长（秒）及 1 / 5 / 15 分钟平均就绪队列负载，直观衡量 CPU 是否排队过载。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>ProcScope · 纯标准库解析 /proc · WebSocket 每 2 秒推送</span>
+      <a class="footer-link" href="https://github.com/Gandlfian/procscope" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
